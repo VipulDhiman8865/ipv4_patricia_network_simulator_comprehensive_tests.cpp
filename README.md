@@ -112,6 +112,33 @@ Total link cost: 1
 Status: DELIVERED
 ```
 
+## Time and Space Complexity
+
+Let:
+- V = Number of routers
+- E = Number of network links
+- R = Total number of connected network prefixes
+- W = IPv4 address width (32 bits)
+- H = Number of hops in packet forwarding
+
+| Operation | Time Complexity |
+|---|---|
+| Dijkstra (single source) | O((V + E) log V) |
+| Dijkstra from all routers | O(V(V + E) log V) |
+| Patricia Trie LPM Lookup | O(W) |
+| Packet Forwarding | O(H × (W + Maximum Degree)) |
+
+### Space Complexity
+
+| Data Structure | Space Complexity |
+|---|---|
+| Network Graph | O(V + E) |
+| Patricia Trie | O(R × W) upper bound |
+| Routing Tables | Depends on the number of generated forwarding entries |
+
+**Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. W is fixed at 32 bits for IPv4.
+
+
 ## Testing
 
 The project includes:
