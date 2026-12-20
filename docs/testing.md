@@ -26,11 +26,15 @@ Run on Windows PowerShell:
 .\simulator.exe
 ```
 
+The program executes the built-in tests before running the routing simulation.
+
 ## 1. Patricia Trie Tests
 
 The Patricia Trie implementation is tested against different IPv4 prefix scenarios.
 
 ### Deterministic Test Cases
+
+The tests cover:
 
 - Default route (`0.0.0.0/0`).
 - IPv4 prefixes `/8`, `/16`, `/24`, and `/32`.
@@ -45,7 +49,6 @@ The Patricia Trie implementation is tested against different IPv4 prefix scenari
 - Attempted insertion of 3,000 randomly generated IPv4 prefixes.
 - Performed 20,000 randomized lookup comparisons.
 - Compared Patricia Trie lookup results against an exhaustive reference LPM implementation.
-- Used a deterministic random seed for reproducible testing.
 
 Expected result:
 
@@ -55,48 +58,57 @@ Patricia self-tests passed: boundary cases + 20,000 randomized lookups.
 
 ## 2. Network and Packet Forwarding Edge Cases
 
-The simulator includes 23 comprehensive edge-case checks.
+The simulator includes 23 edge-case checks to validate network operations and packet forwarding behavior.
 
 ### Input and Configuration Validation
 
-- Rejecting a network with zero routers.
-- Rejecting invalid IPv4 octets.
-- Rejecting TTL equal to zero.
-- Rejecting invalid connected-prefix lengths.
-- Rejecting non-canonical connected network addresses.
+Tests cover:
+
+- Network initialization and router count validation.
+- Invalid IPv4 addresses.
+- Invalid TTL values.
+- Invalid connected-prefix lengths.
+- Non-canonical connected network addresses.
 
 ### Network Link Operations
 
-- Supporting zero-cost links.
-- Rejecting duplicate links.
-- Rejecting negative link weights.
-- Rejecting self-links.
-- Handling invalid router IDs.
-- Handling removal of non-existent links.
-- Handling updates to non-existent links.
-- Rejecting negative updated link weights.
+Tests cover:
+
+- Zero-cost link handling.
+- Duplicate link rejection.
+- Negative link weight rejection.
+- Self-link rejection.
+- Invalid router ID handling.
+- Removal of non-existent links.
+- Updates to non-existent links.
+- Negative updated link weight rejection.
 
 ### Packet Forwarding
 
-- Handling packets with no matching route.
-- Detecting invalid source routers.
-- Detecting TTL expiration before reaching the destination.
-- Dropping packets when the destination becomes unreachable.
+Tests cover:
+
+- Packets with no matching route.
+- Invalid source router handling.
+- TTL expiration.
+- Unreachable destination handling.
 
 ### Router Failure and Recovery
 
-- Successfully failing an active router.
-- Rejecting repeated router failure.
-- Successfully recovering a failed router.
-- Rejecting repeated router recovery.
-- Verifying packet forwarding after router recovery.
-- Handling invalid router IDs during failure operations.
+Tests cover:
+
+- Router failure.
+- Repeated router failure rejection.
+- Router recovery.
+- Repeated router recovery rejection.
+- Packet forwarding after router recovery.
+- Invalid router ID handling during router operations.
 
 ## 3. Expected Test Summary
 
-When all edge-case checks pass, the program reports:
+When all tests pass, the program reports:
 
 ```text
+Patricia self-tests passed: boundary cases + 20,000 randomized lookups.
 Edge-case test summary:
 23 passed, 0 failed, 23 total.
 ```
@@ -112,8 +124,8 @@ Edge-case test summary:
 | Graph Operations | Link addition, removal, and updates |
 | Packet Forwarding | Route selection and TTL handling |
 | Router Management | Failure and recovery |
-| Edge Cases | 23 test cases |
+| Edge Cases | 23 test checks |
 
 ## Conclusion
 
-The testing process validates Patricia Trie lookup correctness, routing behavior, packet forwarding, and network topology changes. Randomized comparisons and deterministic edge-case checks help verify the reliability of the simulator.
+The testing process validates Patricia Trie lookup correctness, routing behavior, packet forwarding, and network topology changes. Deterministic test cases, randomized lookup comparisons, and edge-case checks help verify the correctness and reliability of the simulator.
