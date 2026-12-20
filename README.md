@@ -189,6 +189,13 @@ The program reports test results in the terminal and exits with a failure status
 - Add more routing and performance benchmarks.
 - Visualize network topology and packet paths.
 
+## Documentation
+
+Detailed documentation is available below:
+
+- [Project Architecture](docs/architecture.md) – Explains the system architecture, routing engine, Patricia Trie, and packet forwarding workflow.
+- [Testing Documentation](docs/testing.md) – Describes deterministic tests, randomized testing, and edge-case validation.
+
 ## Author
 
 **Vipul Dhiman**
