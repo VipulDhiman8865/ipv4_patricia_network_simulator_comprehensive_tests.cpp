@@ -34,6 +34,24 @@ The simulator consists of three main parts:
 2. **Routing Engine:** Uses Dijkstra's algorithm to calculate shortest paths and generate forwarding tables.
 3. **Packet Forwarding Engine:** Uses Patricia Trie-based LPM at each router to determine the next hop.
 
+### Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Network Setup] --> B[Weighted Network Graph]
+    B --> C[Dijkstra Algorithm]
+    C --> D[Generate Forwarding Tables]
+    D --> E[Patricia Trie at Each Router]
+    E --> F[Longest Prefix Matching]
+    F --> G{Destination Network Reached?}
+    G -->|Yes| H[Packet Delivered]
+    G -->|No| I[Select Next Hop]
+    I --> J{TTL Valid and Router Active?}
+    J -->|Yes| K[Forward Packet]
+    J -->|No| L[Packet Dropped]
+    K --> F
+```
+
 ## How It Works
 
 1. Create a network of routers and connect them using weighted links.
