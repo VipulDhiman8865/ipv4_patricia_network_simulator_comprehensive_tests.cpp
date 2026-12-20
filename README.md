@@ -28,7 +28,7 @@ The project simulates routing-table generation, hop-by-hop packet forwarding, dy
 
 ## Project Architecture
 
-The simulator consists of three main parts:
+The simulator consists of three main components:
 
 1. **Network Graph:** Represents routers as vertices and communication links as weighted edges.
 2. **Routing Engine:** Uses Dijkstra's algorithm to calculate shortest paths and generate forwarding tables.
@@ -57,7 +57,7 @@ flowchart TD
 1. Create a network of routers and connect them using weighted links.
 2. Assign IPv4 networks to their connected routers.
 3. Run Dijkstra's algorithm from each active router to calculate shortest paths.
-4. Generate forwarding tables containing the next-hop information.
+4. Generate forwarding tables containing next-hop information.
 5. When a packet arrives, perform an LPM lookup at the current router.
 6. Forward the packet to the selected next hop until the destination network is reached or the packet is dropped.
 7. Recalculate routing tables whenever the network topology changes.
@@ -68,23 +68,25 @@ The project requires a C++14-compatible compiler.
 
 ### Using g++
 
+Compile the source file:
+
 ```bash
 g++ -std=c++14 -O2 -Wall -Wextra ipv4_patricia_network_simulator_comprehensive_tests.cpp -o simulator
 ```
 
-Run the executable:
+Run on Linux/macOS:
 
 ```bash
 ./simulator
 ```
 
-On Windows:
+Run on Windows:
 
-```bash
-simulator.exe
+```powershell
+.\simulator.exe
 ```
 
-The program runs its self-tests first and then demonstrates forwarding, batch simulation, router failure and recovery, and dynamic topology changes.
+The program runs its self-tests first and then demonstrates packet forwarding, batch simulation, router failure and recovery, and dynamic topology changes.
 
 ## Sample Simulation Results
 
@@ -96,6 +98,8 @@ Total link cost: 3
 Status: DELIVERED
 ```
 
+### Dynamic Link Cost Update
+
 After increasing the cost of link `0-2` from 1 to 5, the route changes:
 
 ```text
@@ -103,6 +107,8 @@ Router 0 -> Router 1 -> Router 3
 Total link cost: 4
 Status: DELIVERED
 ```
+
+### Direct Link Addition
 
 After adding a direct link from Router 0 to Router 3 with cost 1:
 
@@ -130,15 +136,17 @@ Total link cost: 3
 Status: DELIVERED
 ```
 
-
 ## Time and Space Complexity
 
 Let:
+
 - V = Number of routers
 - E = Number of network links
 - R = Total number of connected network prefixes
 - W = IPv4 address width (32 bits)
 - H = Number of hops in packet forwarding
+
+### Time Complexity
 
 | Operation | Time Complexity |
 |---|---|
@@ -156,7 +164,6 @@ Let:
 | Routing Tables | O(V × R) upper bound |
 
 **Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. W is fixed at 32 bits for IPv4. The routing-table space bound assumes each router can store at most one entry per connected prefix.
-
 
 ## Testing
 
