@@ -20,11 +20,14 @@ flowchart TD
     D --> E[Patricia Trie at Each Router]
     E --> F[Packet Forwarding Engine]
     F --> G{Destination Reached?}
+
     G -->|Yes| H[Packet Delivered]
     G -->|No| I[Next Hop Selection]
-    I --> J[TTL Validation]
-    J -->|Valid| E
-    J -->|Expired| K[Packet Dropped]
+
+    I --> J[TTL and Next Hop Validation]
+    J -->|Valid| K[Forward to Next Router]
+    K --> E
+    J -->|Invalid or Expired| L[Packet Dropped]
 ```
 
 ## 3. Core Components
