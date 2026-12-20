@@ -4,11 +4,12 @@
 
 The IPv4 Patricia Network Routing Simulator is designed to simulate IPv4 packet routing using a weighted network graph, Dijkstra's shortest path algorithm, and a Patricia Trie-based Longest Prefix Matching (LPM) mechanism.
 
-The simulator is implemented in C++ and consists of three main components:
+The simulator is implemented in C++ and consists of four main components:
 
 1. **Network Graph:** Represents routers and weighted communication links.
-2. **Routing Engine:** Calculates shortest paths using Dijkstra's algorithm and generates forwarding tables.
-3. **Packet Forwarding Engine:** Uses Patricia Trie-based LPM at each router to determine the next hop.
+2. **Routing Engine:** Calculates shortest paths using Dijkstra's algorithm.
+3. **Forwarding Table Generator:** Creates router-specific forwarding entries and stores them in Patricia Tries.
+4. **Packet Forwarding Engine:** Uses Patricia Trie-based LPM at each router to determine the next hop.
 
 ## 2. System Architecture
 
@@ -57,11 +58,25 @@ The routing engine uses Dijkstra's shortest path algorithm to calculate minimum-
 3. Use a priority queue to process the router with the minimum known distance.
 4. Relax adjacent edges to find shorter paths.
 5. Determine the next hop for each reachable destination.
-6. Generate forwarding entries for the router.
+6. Pass the routing information to the forwarding table generator.
 
 Dijkstra's algorithm is executed from each active router to generate its forwarding table.
 
-### 3.3 Patricia Trie and Longest Prefix Matching
+### 3.3 Forwarding Table Generation
+
+The forwarding table generator creates router-specific forwarding entries using the shortest-path results.
+
+Each forwarding entry contains:
+
+- Destination network prefix.
+- Prefix length.
+- Next-hop router.
+- Route cost.
+- Connected-network information.
+
+The generated entries are stored in the Patricia Trie maintained by each router.
+
+### 3.4 Patricia Trie and Longest Prefix Matching
 
 Each router maintains a Patricia Trie-based forwarding table.
 
@@ -71,25 +86,26 @@ The Patricia Trie is a path-compressed binary trie that stores IPv4 network pref
 
 1. Convert the destination IPv4 address into its 32-bit representation.
 2. Traverse the Patricia Trie using the destination bits.
-3. Identify all matching stored prefixes.
+3. Identify matching stored prefixes.
 4. Select the most specific matching prefix.
 5. Return the corresponding forwarding entry and next hop.
 
-This implements Longest Prefix Matching (LPM).
+This implements Longest Prefix Matching (LPM), allowing the simulator to select the most specific route available for a destination IP address.
 
-### 3.4 Packet Forwarding Engine
+### 3.5 Packet Forwarding Engine
 
 The packet forwarding engine simulates hop-by-hop packet transmission.
 
 **Working process:**
 
 1. Validate the source router and packet TTL.
-2. Perform LPM at the current router.
-3. Retrieve the selected forwarding entry.
-4. Check whether the destination network is directly connected.
-5. If not, validate the next hop and TTL.
-6. Forward the packet to the next router.
-7. Repeat until the packet reaches its destination or is dropped.
+2. Check whether the current router is active.
+3. Perform LPM at the current router.
+4. Retrieve the selected forwarding entry.
+5. Check whether the destination network is directly connected.
+6. If not, validate the selected next hop and remaining TTL.
+7. Forward the packet to the next router.
+8. Repeat until the packet reaches its destination or is dropped.
 
 The engine also tracks the forwarding path and total forwarding cost.
 
@@ -113,9 +129,10 @@ A packet can be dropped under the following conditions:
 
 - No matching route is available.
 - The source router is invalid or inactive.
+- The current router becomes unavailable.
 - The packet TTL expires.
 - The destination becomes unreachable.
-- The selected next hop is invalid.
+- The selected next hop is invalid or is not a direct neighbor.
 
 Successful packet delivery occurs when the destination network is reached.
 
@@ -132,4 +149,4 @@ Successful packet delivery occurs when the destination network is reached.
 
 ## Conclusion
 
-The architecture combines graph algorithms and efficient prefix matching to simulate IPv4 routing. Dijkstra's algorithm determines cost-effective routes, while Patricia Trie-based LPM selects the appropriate forwarding entry at each router.
+The architecture combines graph algorithms and efficient prefix matching to simulate IPv4 routing. Dijkstra's algorithm determines cost-effective routes, while Patricia Trie-based LPM selects the appropriate forwarding entry at each router. Dynamic topology updates allow the simulator to demonstrate how routing decisions change when network links or routers become unavailable or are restored.
