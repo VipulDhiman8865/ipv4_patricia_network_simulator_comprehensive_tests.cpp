@@ -1,129 +1,125 @@
 # IPv4 Patricia Network Routing Simulator
 
-A C++ based IPv4 network routing simulator that combines Patricia Trie-based Longest Prefix Matching (LPM), Dijkstra's shortest path algorithm, and dynamic network topology management.
+A C++ network routing simulator that combines a path-compressed Patricia Trie for IPv4 Longest Prefix Matching (LPM) with Dijkstra's algorithm for shortest-path calculation.
+
+The project simulates routing-table generation, hop-by-hop packet forwarding, dynamic network topology changes, and router failure and recovery.
 
 ## Features
 
-- Patricia Trie implementation for IPv4 Longest Prefix Matching.
-- Weighted router network using graph representation.
-- Dijkstra's algorithm for shortest path calculation.
-- Automatic forwarding table generation.
-- Hop-by-hop packet forwarding.
-- TTL validation and packet drop handling.
-- Dynamic link addition, removal, and cost updates.
-- Router failure and recovery simulation.
-- Multiple packet simulation.
-- Network performance statistics.
-- Comprehensive edge-case testing.
+- **Patricia Trie:** Implements path-compressed binary prefix matching for IPv4 routes.
+- **Longest Prefix Matching:** Selects the most specific matching network prefix for a destination IP address.
+- **Dijkstra's Algorithm:** Calculates minimum-cost paths between routers using a weighted graph.
+- **Forwarding Tables:** Generates router-specific forwarding entries containing network prefixes, next hops, and route costs.
+- **Packet Forwarding:** Simulates hop-by-hop packet forwarding using each router's forwarding table.
+- **TTL Handling:** Drops packets when their Time To Live expires.
+- **Dynamic Topology:** Supports adding links, removing links, and updating link costs.
+- **Router Failure and Recovery:** Recalculates routes when routers become unavailable or are restored.
+- **Batch Simulation:** Processes multiple packets and reports delivery and forwarding statistics.
+- **Validation and Testing:** Includes deterministic tests, 20,000 randomized lookup checks, and 23 comprehensive edge-case tests.
 
-## Technologies and Algorithms
+## Technologies Used
 
-- Language: C++
-- Standard: C++14
-- Data Structure: Patricia Trie
-- Graph Algorithm: Dijkstra's Shortest Path
-- Networking Concept: IPv4 Routing and Longest Prefix Matching
+- C++
+- Data Structures and Algorithms
+- Patricia Trie
+- Graphs and Priority Queue
+- Dijkstra's Shortest Path Algorithm
+- C++ STL
 
-## Network Topology
+## Project Architecture
 
-The simulator uses a sample network containing four routers:
+The simulator consists of three main parts:
 
-| Router | ID | Connected Network |
-|---|---:|---|
-| A | 0 | — |
-| B | 1 | 10.0.0.0/8 |
-| C | 2 | 172.16.0.0/16 |
-| D | 3 | 192.168.1.0/24 |
+1. **Network Graph:** Represents routers as vertices and communication links as weighted edges.
+2. **Routing Engine:** Uses Dijkstra's algorithm to calculate shortest paths and generate forwarding tables.
+3. **Packet Forwarding Engine:** Uses Patricia Trie-based LPM at each router to determine the next hop.
 
-Network links:
+## How It Works
 
-- A–B: Cost 2
-- A–C: Cost 1
-- B–D: Cost 2
-- C–D: Cost 2
+1. Create a network of routers and connect them using weighted links.
+2. Assign IPv4 networks to their connected routers.
+3. Run Dijkstra's algorithm from each active router to calculate shortest paths.
+4. Generate forwarding tables containing the next-hop information.
+5. When a packet arrives, perform an LPM lookup at the current router.
+6. Forward the packet to the selected next hop until the destination network is reached or the packet is dropped.
+7. Recalculate routing tables whenever the network topology changes.
 
-## How the Simulator Works
+## Build and Run
 
-1. Configure routers, network links, and IPv4 prefixes.
-2. Calculate shortest paths using Dijkstra's algorithm.
-3. Generate forwarding tables for each router.
-4. Perform Longest Prefix Matching using the Patricia Trie.
-5. Forward packets hop by hop using the selected next hop.
-6. Validate TTL and routing availability.
-7. Record packet delivery and network performance statistics.
+The project requires a C++14-compatible compiler.
 
-## Packet Simulation Results
+### Using g++
 
-The tested batch contains seven packets:
+```bash
+g++ -std=c++14 -O2 -Wall -Wextra ipv4_patricia_network_simulator_comprehensive_tests.cpp -o simulator
+```
 
-| Metric | Result |
-|---|---:|
-| Total packets | 7 |
-| Delivered packets | 5 |
-| Dropped packets | 2 |
-| Delivery ratio | 71.4286% |
-| Average hops (delivered) | 1.6 |
-| Total forwarding cost | 13 |
+Run the executable:
 
-## Network Performance Statistics
+```bash
+./simulator
+```
 
-The simulator calculates:
+On Windows:
 
-- Packet delivery ratio
-- Packet drop ratio
-- Average hop count
-- Maximum hop count
-- Total forwarding cost
-- Average forwarding cost for delivered packets
-- Average forwarding cost for all packets
+```bash
+simulator.exe
+```
 
-## Dynamic Network Simulation
+The program runs its self-tests first and then demonstrates forwarding, batch simulation, router failure and recovery, and dynamic topology changes.
 
-The simulator supports:
+## Sample Simulation Results
 
-- Increasing or decreasing link costs.
-- Adding new network links.
-- Removing existing links.
-- Router failure and recovery.
-- Recalculating routes after topology changes.
+For the four-router demonstration network, the initial shortest path from Router 0 to the network `192.168.1.0/24` is:
+
+```text
+Router 0 -> Router 2 -> Router 3
+Total link cost: 3
+Status: DELIVERED
+```
+
+After increasing the cost of link `0-2` from 1 to 5, the route changes:
+
+```text
+Router 0 -> Router 1 -> Router 3
+Total link cost: 4
+Status: DELIVERED
+```
+
+After adding a direct link from Router 0 to Router 3 with cost 1:
+
+```text
+Router 0 -> Router 3
+Total link cost: 1
+Status: DELIVERED
+```
 
 ## Testing
 
 The project includes:
 
-- Patricia Trie boundary tests.
-- 20,000 randomized Patricia lookup tests.
-- 3,000 randomized route insertion tests.
-- 23 comprehensive edge-case tests.
+- Deterministic Patricia Trie tests covering default routes, nested prefixes, host routes, duplicate prefixes, and invalid inputs.
+- 3,000 randomly generated prefix insertion attempts.
+- 20,000 randomized lookup comparisons against a reference LPM implementation.
+- 23 comprehensive edge-case tests covering packet forwarding, TTL expiration, invalid links, router failures, and recovery.
 
-**Verified edge-case test result: 23 passed, 0 failed.**
-
-## Compilation and Execution
-
-Compile using a C++14-compatible compiler:
-
-```bash
-g++ -std=c++14 -O2 ipv4_patricia_network_simulator_comprehensive_tests.cpp -o simulator.exe
-```
-
-Run on Windows PowerShell:
-
-```powershell
-.\simulator.exe
-```
+The program reports test results in the terminal and exits with a failure status if a test fails.
 
 ## Limitations
 
-The simulator focuses on routing decisions, forwarding behavior, and link costs. It does not currently model real-time packet transmission, bandwidth, or measured network latency.
+- The current demonstration uses a predefined network topology and packet requests in `main()`.
+- The simulator is a logical routing simulation; it does not transmit real network packets.
+- Routing tables are rebuilt for all active routers after successful topology changes.
 
-## Future Scope
+## Future Improvements
 
-- Support for larger network topologies.
-- Additional routing algorithms.
-- Real-time network visualization.
-- Bandwidth and latency simulation.
-- More advanced packet traffic models.
+- Add interactive input for routers, links, and packet destinations.
+- Support loading network topologies from configuration files.
+- Add more routing and performance benchmarks.
+- Visualize network topology and packet paths.
 
-## Conclusion
+## Author
 
-This project demonstrates how Patricia Trie-based Longest Prefix Matching can be integrated with graph-based shortest path routing to simulate IPv4 packet forwarding, dynamic network changes, and router failure recovery.
+**Vipul Dhiman**
+
+- GitHub: [VipulDhiman8865](https://github.com/VipulDhiman8865)
