@@ -6,7 +6,7 @@ The project simulates routing-table generation, hop-by-hop packet forwarding, dy
 
 ## Features
 
-- **Patricia Trie:** Implements path-compressed binary prefix matching for IPv4 routes.
+- **Patricia Trie:** Implements a path-compressed binary trie for efficient IPv4 prefix matching.
 - **Longest Prefix Matching:** Selects the most specific matching network prefix for a destination IP address.
 - **Dijkstra's Algorithm:** Calculates minimum-cost paths between routers using a weighted graph.
 - **Forwarding Tables:** Generates router-specific forwarding entries containing network prefixes, next hops, and route costs.
@@ -15,7 +15,7 @@ The project simulates routing-table generation, hop-by-hop packet forwarding, dy
 - **Dynamic Topology:** Supports adding links, removing links, and updating link costs.
 - **Router Failure and Recovery:** Recalculates routes when routers become unavailable or are restored.
 - **Batch Simulation:** Processes multiple packets and reports delivery and forwarding statistics.
-- **Validation and Testing:** Includes deterministic tests, 20,000 randomized lookup checks, and 23 comprehensive edge-case tests.
+- **Validation and Testing:** Includes deterministic tests, 20,000 randomized lookup comparisons, and 23 edge-case tests.
 
 ## Technologies Used
 
@@ -28,28 +28,29 @@ The project simulates routing-table generation, hop-by-hop packet forwarding, dy
 
 ## Project Architecture
 
-The simulator consists of three main components:
+The simulator consists of four main components:
 
 1. **Network Graph:** Represents routers as vertices and communication links as weighted edges.
-2. **Routing Engine:** Uses Dijkstra's algorithm to calculate shortest paths and generate forwarding tables.
-3. **Packet Forwarding Engine:** Uses Patricia Trie-based LPM at each router to determine the next hop.
+2. **Routing Engine:** Uses Dijkstra's algorithm to calculate shortest paths between routers.
+3. **Forwarding Table Generation:** Creates router-specific forwarding entries and stores them in Patricia Tries.
+4. **Packet Forwarding Engine:** Performs Longest Prefix Matching at each router to determine the next hop.
 
 ### Architecture Diagram
 
 ```mermaid
 flowchart TD
     A[Network Setup] --> B[Weighted Network Graph]
-    B --> C[Dijkstra Algorithm]
-    C --> D[Generate Forwarding Tables]
+    B --> C[Dijkstra Routing Engine]
+    C --> D[Forwarding Table Generation]
     D --> E[Patricia Trie at Each Router]
-    E --> F[Longest Prefix Matching]
-    F --> G{Destination Network Reached?}
+    E --> F[Packet Forwarding Engine]
+    F --> G{Destination Reached?}
     G -->|Yes| H[Packet Delivered]
-    G -->|No| I[Select Next Hop]
-    I --> J{TTL Valid and Router Active?}
-    J -->|Yes| K[Forward Packet]
-    J -->|No| L[Packet Dropped]
-    K --> F
+    G -->|No| I[Next Hop Selection]
+    I --> J[TTL and Next Hop Validation]
+    J -->|Valid| K[Forward to Next Router]
+    K --> E
+    J -->|Invalid or Expired| L[Packet Dropped]
 ```
 
 ## How It Works
@@ -57,10 +58,11 @@ flowchart TD
 1. Create a network of routers and connect them using weighted links.
 2. Assign IPv4 networks to their connected routers.
 3. Run Dijkstra's algorithm from each active router to calculate shortest paths.
-4. Generate forwarding tables containing next-hop information.
-5. When a packet arrives, perform an LPM lookup at the current router.
-6. Forward the packet to the selected next hop until the destination network is reached or the packet is dropped.
-7. Recalculate routing tables whenever the network topology changes.
+4. Generate forwarding tables containing network prefixes, next-hop information, and route costs.
+5. Insert forwarding entries into the Patricia Trie of each router.
+6. When a packet arrives, perform an LPM lookup at the current router.
+7. Forward the packet to the selected next hop until the destination network is reached or the packet is dropped.
+8. Recalculate forwarding tables whenever the network topology changes.
 
 ## Build and Run
 
@@ -80,7 +82,7 @@ Run on Linux/macOS:
 ./simulator
 ```
 
-Run on Windows:
+Run on Windows PowerShell:
 
 ```powershell
 .\simulator.exe
@@ -142,7 +144,7 @@ Let:
 
 - V = Number of routers
 - E = Number of network links
-- R = Total number of connected network prefixes
+- R = Maximum number of connected network prefixes
 - W = IPv4 address width (32 bits)
 - H = Number of hops in packet forwarding
 
@@ -152,7 +154,8 @@ Let:
 |---|---|
 | Dijkstra (single source) | O((V + E) log V) |
 | Dijkstra from all routers | O(V(V + E) log V) |
-| Patricia Trie LPM Lookup | O(W) |
+| Patricia Trie insertion | O(W) |
+| Patricia Trie LPM lookup | O(W) |
 | Packet Forwarding | O(H × (W + Maximum Degree)) |
 
 ### Space Complexity
@@ -160,10 +163,11 @@ Let:
 | Data Structure | Space Complexity |
 |---|---|
 | Network Graph | O(V + E) |
-| Patricia Trie | O(R × W) upper bound |
+| Patricia Trie (per router) | O(R × W) upper bound |
+| All Router Patricia Tries | O(V × R × W) upper bound |
 | Routing Tables | O(V × R) upper bound |
 
-**Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. W is fixed at 32 bits for IPv4. The routing-table space bound assumes each router can store at most one entry per connected prefix.
+**Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. The space bounds assume each router can store at most one forwarding entry per connected network prefix. Path compression may reduce the actual number of trie nodes.
 
 ## Testing
 
@@ -172,7 +176,14 @@ The project includes:
 - Deterministic Patricia Trie tests covering default routes, nested prefixes, host routes, duplicate prefixes, and invalid inputs.
 - 3,000 randomly generated prefix insertion attempts.
 - 20,000 randomized lookup comparisons against a reference LPM implementation.
-- 23 comprehensive edge-case tests covering packet forwarding, TTL expiration, invalid links, router failures, and recovery.
+- 23 edge-case tests covering input validation, graph link operations, packet forwarding, TTL expiration, router failures, and recovery.
+
+Expected test summary:
+
+```text
+Patricia self-tests passed: boundary cases + 20,000 randomized lookups.
+Edge-case test summary: 23 passed, 0 failed, 23 total.
+```
 
 The program reports test results in the terminal and exits with a failure status if a test fails.
 
