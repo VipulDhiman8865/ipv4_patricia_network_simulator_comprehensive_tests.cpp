@@ -112,6 +112,25 @@ Total link cost: 1
 Status: DELIVERED
 ```
 
+### Router Failure and Recovery
+
+When Router 2 fails:
+
+```text
+Router 0 -> Router 1 -> Router 3
+Total link cost: 4
+Status: DELIVERED
+```
+
+After Router 2 recovers:
+
+```text
+Router 0 -> Router 2 -> Router 3
+Total link cost: 3
+Status: DELIVERED
+```
+
+
 ## Time and Space Complexity
 
 Let:
@@ -134,9 +153,9 @@ Let:
 |---|---|
 | Network Graph | O(V + E) |
 | Patricia Trie | O(R × W) upper bound |
-| Routing Tables | Depends on the number of generated forwarding entries |
+| Routing Tables | O(V × R) upper bound |
 
-**Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. W is fixed at 32 bits for IPv4.
+**Note:** Routing-table generation also includes next-hop calculation and Patricia Trie insertion costs. W is fixed at 32 bits for IPv4. The routing-table space bound assumes each router can store at most one entry per connected prefix.
 
 
 ## Testing
